@@ -65,7 +65,6 @@ config = load_config()
 
 
 def normalize(text: str) -> str:
-    """공백/특수문자를 제거해서 우회 입력을 어느정도 걸러낸다."""
     text = text.lower()
     return re.sub(r"[^가-힣a-z0-9]", "", text)
 
@@ -87,7 +86,6 @@ def contains_padrip(text: str) -> bool:
 
 
 class SpamTracker:
-    """유저별 최근 메시지 타임스탬프를 추적해서 도배(연속 메시지)를 감지."""
 
     def __init__(self, max_messages: int, window_seconds: int):
         self.max_messages = max_messages
@@ -228,7 +226,6 @@ async def apply_punishment(message: discord.Message, reason: str) -> None:
 
     if step["action"] == "timeout" and step["timeout_seconds"] > 0:
         try:
-            # 초 단위로 타임아웃을 걸기 위해 seconds= 사용 (기존에는 minutes=로 잘못되어 있었음)
             duration = datetime.timedelta(seconds=step["timeout_seconds"])
             await member.timeout(duration, reason=f"{reason} (누적 {count}회)")
             log_msg += f" ({step['timeout_seconds']}초 타임아웃)"
@@ -275,7 +272,6 @@ async def on_message(message: discord.Message):
 
     if config["spam"]["enabled"] and spam_tracker.check(message.author.id):
         try:
-            # 도배 타임아웃도 초 단위로 통일
             duration = datetime.timedelta(seconds=config["spam"]["timeout_seconds"])
             await message.author.timeout(duration, reason="도배(연속 메시지) 감지")
             spam_tracker.reset(message.author.id)
